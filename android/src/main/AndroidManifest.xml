@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.local_biometrics_manager">
+
+    <!--
+      USE_BIOMETRIC covers fingerprint/face/iris on API 28+.
+      USE_FINGERPRINT is the legacy permission for API 21-27; it is marked
+      maxSdkVersion so newer builds don't request the deprecated permission.
+    -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission
+        android:name="android.permission.USE_FINGERPRINT"
+        android:maxSdkVersion="27" />
+
+</manifest>

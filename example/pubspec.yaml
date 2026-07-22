@@ -1,0 +1,22 @@
+name: local_biometrics_manager_example
+description: Demonstrates the local_biometrics_manager plugin.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  local_biometrics_manager:
+    # Points at the parent plugin package during local development.
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
