@@ -1,4 +1,4 @@
-package com.example.local_biometrics_manager
+package com.solax.umer.local_biometrics_manager
 
 import android.app.Activity
 import android.content.Context

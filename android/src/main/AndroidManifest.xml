@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.local_biometrics_manager">
+    package="com.solax.umer.local_biometrics_manager">
 
     <!--
       USE_BIOMETRIC covers fingerprint/face/iris on API 28+.

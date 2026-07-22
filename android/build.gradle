@@ -1,4 +1,4 @@
-group 'com.example.local_biometrics_manager'
+group 'com.solax.umer.local_biometrics_manager'
 version '1.0'
 
 buildscript {
@@ -24,7 +24,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace 'com.example.local_biometrics_manager'
+    namespace 'com.solax.umer.local_biometrics_manager'
     compileSdk 34
 
     compileOptions {
