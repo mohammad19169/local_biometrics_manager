@@ -63,13 +63,14 @@ public class LocalBiometricsManagerPlugin: NSObject, FlutterPlugin, FlutterStrea
             .deviceOwnerAuthenticationWithBiometrics, error: &error
         )
 
+        // Report hardware presence regardless of enrolment, to stay consistent
+        // with Android's `availableTypes`. `biometryType` is populated by the
+        // canEvaluatePolicy call above even when the failure is "not enrolled".
         var availableTypes: [String] = []
-        if canEvaluate {
-            switch context.biometryType {
-            case .faceID: availableTypes.append("face")
-            case .touchID: availableTypes.append("fingerprint")
-            default: break
-            }
+        switch context.biometryType {
+        case .faceID: availableTypes.append("face")
+        case .touchID: availableTypes.append("fingerprint")
+        default: break
         }
 
         // A non-nil error with code `biometryLockout` means too many attempts.
@@ -95,10 +96,16 @@ public class LocalBiometricsManagerPlugin: NSObject, FlutterPlugin, FlutterStrea
         // Touch the policy so `biometryType` is populated.
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         let type = context.biometryType
+        let canBiometric = context.canEvaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics, error: nil
+        )
         return [
             "hasFingerprintSensor": type == .touchID,
             "hasFaceSensor": type == .faceID,
             "hasIrisSensor": false, // iOS has no iris hardware
+            // iOS biometrics are always Class 3 (strong), so weak == strong.
+            "canAuthenticateStrong": canBiometric,
+            "canAuthenticateWeak": canBiometric,
             "deviceModel": UIDevice.current.model,
             "osVersion": UIDevice.current.systemVersion,
             "androidSdkInt": nil
@@ -136,6 +143,13 @@ public class LocalBiometricsManagerPlugin: NSObject, FlutterPlugin, FlutterStrea
         let allowDeviceFallback = args["allowDeviceFallback"] as? Bool ?? false
         let timeoutSeconds = args["timeoutSeconds"] as? Int ?? 30
 
+        // Like Android, iOS won't let us force a single biometric modality — the
+        // OS presents whatever is enrolled. We can honor device-credential
+        // (passcode) if requested via allowDeviceFallback or allowedTypes.
+        let allowedTypes = args["allowedTypes"] as? [String] ?? []
+        let allowCredential = allowDeviceFallback ||
+            allowedTypes.contains("deviceCredentials") || allowedTypes.contains("any")
+
         let context = LAContext()
         activeContext = context
 
@@ -145,13 +159,13 @@ public class LocalBiometricsManagerPlugin: NSObject, FlutterPlugin, FlutterStrea
 
         // If the caller allows device credentials, use the policy that lets iOS
         // fall through to the passcode; otherwise stick to biometrics only.
-        let policy: LAPolicy = allowDeviceFallback
+        let policy: LAPolicy = allowCredential
             ? .deviceOwnerAuthentication
             : .deviceOwnerAuthenticationWithBiometrics
 
         // When we don't allow fallback we hide the built-in "Enter Password"
         // button so the sheet is biometrics-only.
-        if !allowDeviceFallback {
+        if !allowCredential {
             context.localizedFallbackTitle = ""
         }
 

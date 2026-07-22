@@ -112,6 +112,27 @@ final sub = manager.onBiometricStatusChanged.listen((status) {
 await sub.cancel();
 ```
 
+## Hardware presence vs. enrollment (important)
+
+Two different questions, two different fields — don't confuse them:
+
+- **"Does the device have the sensor?"** → `availableTypes`,
+  `hardwareInfo.has*Sensor`, and `isBiometricSupported(type)`. These report
+  *hardware only* and are `true` even if nothing is enrolled. `availableTypes`
+  means the same thing on Android and iOS.
+- **"Can I actually authenticate right now?"** → `isAvailable` / `isEnrolled`
+  (and the enrollment-aware `hardwareInfo.canAuthenticateStrong` /
+  `canAuthenticateWeak`). **Gate your "Authenticate" button on `isAvailable`.**
+
+Platform notes:
+- On Android the OS can tell you *that* a biometric is enrolled, but not *which*
+  modality — you can't ask "is a face enrolled" separately from "a fingerprint".
+- Many Android phones expose face only for the lock screen, not to apps, so
+  `hasFaceSensor` / `face` may be `false` even though the phone face-unlocks.
+- `allowedTypes` is advisory: neither platform lets an app force a single
+  modality. Listing `deviceCredentials` (or `any`) is honored — it permits the
+  device PIN/passcode.
+
 ## Error codes
 
 All failures report one of these stable string codes on

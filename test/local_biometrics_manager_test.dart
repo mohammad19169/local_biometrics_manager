@@ -112,6 +112,8 @@ void main() {
         },
         'hardwareInfo': {
           'hasFingerprintSensor': true,
+          'canAuthenticateStrong': true,
+          'canAuthenticateWeak': true,
           'deviceModel': 'Pixel 7',
           'androidSdkInt': 33,
         },
@@ -123,6 +125,17 @@ void main() {
       expect(status.lockoutStatus?.remainingSeconds, 30);
       expect(status.hardwareInfo?.deviceModel, 'Pixel 7');
       expect(status.hardwareInfo?.androidSdkInt, 33);
+      expect(status.hardwareInfo?.canAuthenticateStrong, isTrue);
+      expect(status.hardwareInfo?.canAuthenticateWeak, isTrue);
+    });
+
+    test('hardware info defaults the enrolment signals to false', () {
+      // A device that reports only a sensor flag should not imply it can
+      // authenticate — the can* fields must default to false.
+      final info = BiometricHardwareInfo.fromMap({'hasFingerprintSensor': true});
+      expect(info.hasFingerprintSensor, isTrue);
+      expect(info.canAuthenticateStrong, isFalse);
+      expect(info.canAuthenticateWeak, isFalse);
     });
 
     test('AuthenticationResult.fromMap handles success and failure', () {
@@ -164,6 +177,16 @@ void main() {
       expect(map['allowedTypes'], ['fingerprint']);
       expect(map['allowDeviceFallback'], isTrue);
       expect(map['timeoutSeconds'], 15);
+    });
+
+    test('deviceCredentials in allowedTypes serialises for the native side', () {
+      // The native layers read this wire name to permit PIN/passcode even when
+      // allowDeviceFallback is false, so the exact string matters.
+      final map = const BiometricRequest(
+        title: 'Login',
+        allowedTypes: [BiometricType.face, BiometricType.deviceCredentials],
+      ).toMap();
+      expect(map['allowedTypes'], ['face', 'deviceCredentials']);
     });
   });
 

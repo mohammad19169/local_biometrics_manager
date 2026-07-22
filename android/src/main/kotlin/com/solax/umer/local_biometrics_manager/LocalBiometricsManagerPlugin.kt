@@ -200,6 +200,13 @@ class LocalBiometricsManagerPlugin :
                 pm.hasSystemFeature(PackageManager.FEATURE_FACE)),
             "hasIrisSensor" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 pm.hasSystemFeature(PackageManager.FEATURE_IRIS)),
+            // Enrolment-aware signals (unlike the has*Sensor hardware flags).
+            "canAuthenticateStrong" to (biometricManager().canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG
+            ) == BiometricManager.BIOMETRIC_SUCCESS),
+            "canAuthenticateWeak" to (biometricManager().canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK
+            ) == BiometricManager.BIOMETRIC_SUCCESS),
             "deviceModel" to Build.MODEL,
             "osVersion" to Build.VERSION.RELEASE,
             "androidSdkInt" to Build.VERSION.SDK_INT
@@ -249,6 +256,14 @@ class LocalBiometricsManagerPlugin :
         val timeoutSeconds = call.argument<Int>("timeoutSeconds") ?: 30
         val uiConfig = call.argument<Map<String, Any?>>("uiConfig")
         val negativeText = (uiConfig?.get("negativeButtonText") as? String) ?: "Cancel"
+
+        // `allowedTypes` cannot force a single biometric modality on Android —
+        // BiometricPrompt only exposes authenticator *classes*, not face-vs-
+        // fingerprint. The one part we can honor is device-credential: allow it
+        // if the caller asked via allowDeviceFallback OR listed it here.
+        val allowedTypes = call.argument<List<String>>("allowedTypes") ?: emptyList()
+        val allowCredential = allowDeviceFallback ||
+            allowedTypes.contains("deviceCredentials") || allowedTypes.contains("any")
 
         // Guard against double delivery: BiometricPrompt callbacks can fire more
         // than once in edge cases, but a Flutter Result may be used only once.
@@ -306,7 +321,7 @@ class LocalBiometricsManagerPlugin :
 
         // Device-credential fallback and a negative button are mutually
         // exclusive in the AndroidX API, so pick one based on the request.
-        if (allowDeviceFallback) {
+        if (allowCredential) {
             val allowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 BiometricManager.Authenticators.BIOMETRIC_WEAK or
                     BiometricManager.Authenticators.DEVICE_CREDENTIAL

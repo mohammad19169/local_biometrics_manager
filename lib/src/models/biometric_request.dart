@@ -51,8 +51,18 @@ class BiometricRequest {
   /// Optional longer description shown in the prompt body.
   final String? description;
 
-  /// Which authentication types are acceptable for this request. An empty list
-  /// (the default) means "any available biometric".
+  /// Advisory list of acceptable authentication types. An empty list (the
+  /// default) means "any available biometric".
+  ///
+  /// Important platform limitation: neither Android's `BiometricPrompt` nor
+  /// iOS's `LocalAuthentication` lets an app force a *single* biometric
+  /// modality (e.g. "face only" or "fingerprint only"). The OS always offers
+  /// whatever the user has enrolled, so listing specific biometrics here is a
+  /// hint, not a hard filter — do not rely on it to exclude a modality.
+  ///
+  /// The one part that is actually honored: including
+  /// [BiometricType.deviceCredentials] (or [BiometricType.any]) permits the
+  /// device PIN / pattern / passcode, exactly like [allowDeviceFallback].
   final List<BiometricType> allowedTypes;
 
   /// Allow the device PIN / pattern / password as a fallback when biometrics

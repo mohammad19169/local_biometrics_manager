@@ -56,7 +56,12 @@ class LocalBiometricsManager {
   Future<AuthenticationResult> authenticate(BiometricRequest request) =>
       _platform.authenticate(request);
 
-  /// Whether a specific [BiometricType] is supported by the hardware.
+  /// Whether the *hardware* for a specific [BiometricType] exists on the
+  /// device.
+  ///
+  /// This is a capability check, not an enrolment check — it can return `true`
+  /// for a type the user has not enrolled. Use [getBiometricStatus] (its
+  /// `isEnrolled` / `isAvailable`) to know whether a prompt would succeed.
   Future<bool> isBiometricSupported(BiometricType type) =>
       _platform.isBiometricSupported(type);
 
