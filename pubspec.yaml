@@ -1,9 +1,9 @@
 name: local_biometrics_manager
 description: >-
-  Advanced biometric authentication for Flutter. Supports fingerprint, face,
-  iris and voice detection, device-credential fallback, customizable prompts,
-  lockout monitoring and a live status stream on Android and iOS.
-version: 0.1.0
+  Biometric authentication for Flutter on Android and iOS: fingerprint, face
+  and iris detection, device-credential fallback, custom prompts and a live
+  status stream.
+version: 0.1.1
 homepage: https://github.com/mohammad19169/local_biometrics_manager
 repository: https://github.com/mohammad19169/local_biometrics_manager
 issue_tracker: https://github.com/mohammad19169/local_biometrics_manager/issues

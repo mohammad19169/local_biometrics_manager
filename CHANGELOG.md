@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Add Swift Package Manager support for iOS (alongside CocoaPods).
+- Shorten the package description to meet pub.dev length guidelines.
+- Rename the Android/Kotlin namespace to `com.solax.umer`.
+
 ## 0.1.0
 
 Initial release.

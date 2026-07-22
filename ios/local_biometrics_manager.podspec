@@ -13,8 +13,9 @@ monitoring and a live status stream.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Example' => 'dev@example.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*'
-  s.public_header_files = 'Classes/**/*.h'
+  # Point CocoaPods at the same sources the Swift Package uses, so the plugin
+  # supports both CocoaPods and Swift Package Manager from one set of files.
+  s.source_files     = 'local_biometrics_manager/Sources/local_biometrics_manager/**/*.swift'
   s.dependency 'Flutter'
   s.platform         = :ios, '12.0'
 
