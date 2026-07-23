@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Point `homepage` at https://solaxsoftwares.com to match the verified
+  publisher. No functional changes.
+
 ## 0.1.2
 
 - Fix: `BiometricRequest.allowedTypes` was accepted but ignored by the native
